@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マネーIQ診断</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --coral: #FF6B6B; --coral-light: #FFE8E8; --coral-dark: #CC4444;
+    --mint: #4ECDC4; --mint-light: #E8FAF9; --mint-dark: #2DA89F;
+    --yellow: #FFE66D; --yellow-dark: #E6C800;
+    --navy: #1A1A2E; --navy2: #16213E;
+    --purple: #7C3AED; --purple-light: #EDE9FE;
+    --bg: #F8F5FF; --white: #fff;
+    --text: #1A1A2E; --muted: #6B7280;
+    --radius: 16px; --radius-sm: 10px;
+  }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .app { max-width: 640px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* INTRO */
+  .intro {
+    text-align: center;
+    padding: 48px 16px 32px;
+  }
+  .intro-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .intro h1 {
+    font-family: 'Dela Gothic One', cursive;
+    font-size: clamp(28px, 7vw, 48px);
+    line-height: 1.15;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, var(--coral) 0%, var(--purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .intro p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 400px;
+    margin: 0 auto 32px;
+  }
+  .start-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--coral) 0%, var(--purple) 100%);
+    color: #fff;
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 18px;
+    padding: 18px 48px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(124,58,237,.25);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,58,237,.35); }
+  .start-btn:active { transform: translateY(0); }
+  .intro-visual {
+    margin: 0 auto 36px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FFE8E8 0%, #EDE9FE 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 54px;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    padding: 24px 0 8px;
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 8px;
+  }
+  .progress-bar-bg {
+    background: #E5E7EB;
+    border-radius: 10px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--coral) 0%, var(--purple) 100%);
+    border-radius: 10px;
+    transition: width .4s ease;
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    margin-top: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    animation: fadeUp .35s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--coral);
+    letter-spacing: .08em;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .q-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: var(--bg);
+    border: 1.5px solid #E5E7EB;
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .option-btn:hover {
+    border-color: var(--purple);
+    background: var(--purple-light);
+    color: var(--purple);
+  }
+  .option-btn.selected {
+    border-color: var(--purple);
+    background: var(--purple-light);
+    color: var(--purple);
+    font-weight: 700;
+  }
+
+  /* RESULT */
+  .result { animation: fadeUp .4s ease; }
+  .result-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #2D1B69 100%);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+    color: #fff;
+    margin-top: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(255,107,107,.15) 0%, transparent 60%);
+  }
+  .rank-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--navy);
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 13px;
+    padding: 6px 20px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .result-icon { font-size: 56px; margin-bottom: 12px; }
+  .result-type {
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+  .result-subtitle { font-size: 13px; opacity: .75; margin-bottom: 16px; }
+  .result-desc { font-size: 14px; line-height: 1.8; opacity: .9; }
+
+  /* SCORE BARS */
+  .score-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.06);
+  }
+  .score-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .06em;
+    margin-bottom: 16px;
+  }
+  .score-row { margin-bottom: 14px; }
+  .score-label-row {
+    display: flex; justify-content: space-between;
+    font-size: 13px; margin-bottom: 6px;
+  }
+  .score-label { font-weight: 500; }
+  .score-val { color: var(--muted); }
+  .score-bar-bg {
+    background: #F3F4F6;
+    border-radius: 6px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+
+  /* TAGS */
+  .tags-section {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 16px;
+  }
+  .tag {
+    background: var(--coral-light);
+    color: var(--coral-dark);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+
+  /* SERVICE CARDS */
+  .services-title {
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 18px;
+    margin: 28px 0 14px;
+    color: var(--navy);
+  }
+  .service-cards { display: flex; flex-direction: column; gap: 12px; }
+  .service-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    border-left: 4px solid var(--coral);
+    text-decoration: none;
+    color: var(--text);
+    transition: transform .15s;
+  }
+  .service-card:hover { transform: translateX(4px); }
+  .service-card.fp { border-left-color: var(--purple); }
+  .service-card.nisa { border-left-color: var(--mint); }
+  .service-card.bank { border-left-color: var(--yellow-dark); }
+  .service-card.app { border-left-color: var(--coral); }
+  .service-icon { font-size: 32px; flex-shrink: 0; }
+  .service-body { flex: 1; }
+  .service-name { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .service-reason { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .service-cta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--purple);
+    white-space: nowrap;
+  }
+
+  /* RADAR */
+  .radar-section {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    text-align: center;
+  }
+  canvas#radar { max-width: 260px; }
+
+  /* SHARE */
+  .share-btn {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    background: #1DA1F2;
+    border: none;
+    color: #fff;
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 15px;
+    padding: 14px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .share-btn:hover { opacity: .85; }
+
+  /* RETRY */
+  .retry-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    background: transparent;
+    border: 2px solid var(--purple);
+    color: var(--purple);
+    font-family: 'Dela Gothic One', cursive;
+    font-size: 16px;
+    padding: 16px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .retry-btn:hover { background: var(--purple); color: #fff; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- INTRO -->
+<div id="screen-intro" class="intro">
+  <div class="intro-badge">💰 無料診断 · 1分</div>
+  <div class="intro-visual">💸</div>
+  <h1>マネーIQ<br>診断</h1>
+  <p>10問の質問に答えるだけで<br>あなたのお金の使い方・貯め方・増やし方のタイプがわかる！</p>
+  <button class="start-btn" onclick="startQuiz()">診断スタート →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="hidden">
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="q-counter">Q1 / 10</span>
+      <span id="q-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div id="q-card-wrap"></div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="hidden result">
+  <div class="result-header" id="result-header">
+    <div class="rank-badge" id="res-rank"></div>
+    <div class="result-icon" id="res-icon"></div>
+    <div class="result-type" id="res-type"></div>
+    <div class="result-subtitle" id="res-subtitle"></div>
+    <div class="result-desc" id="res-desc"></div>
+  </div>
+
+  <div class="radar-section">
+    <div class="score-title">あなたのマネースコア</div>
+    <canvas id="radar" width="260" height="220"></canvas>
+  </div>
+
+  <div class="score-section">
+    <div class="score-title">スコア詳細</div>
+    <div id="score-bars"></div>
+    <div class="tags-section" id="res-tags"></div>
+  </div>
+
+  <div class="services-title">あなたにおすすめのサービス</div>
+  <div class="service-cards" id="service-cards"></div>
+
+  <button class="share-btn" id="share-btn" onclick="shareResult()">𝕏 でシェアする</button>
+  <button class="retry-btn" onclick="retry()">もう一度診断する ↺</button>
+</div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: '毎月の収入と支出、だいたい把握できてる？',
+    desc: 'バイト代や仕送りなど、入ってくるお金と出ていくお金のバランスです。',
+    options: [
+      { text: '円単位で管理してる', score: { spending: 3, knowledge: 1 } },
+      { text: 'なんとなくは把握してる', score: { spending: 1 } },
+      { text: '月末に「あれ、ない」ってなる', score: { spending: -1 } },
+      { text: 'まったく気にしてない', score: { spending: -2 } }
+    ]
+  },
+  {
+    text: '貯金って今やってる？',
+    desc: '自動積立や先取り貯金なども含みます。',
+    options: [
+      { text: '毎月決まった額を自動で貯めてる', score: { saving: 3, action: 2 } },
+      { text: 'たまに余ったら貯金する', score: { saving: 1 } },
+      { text: 'しようとは思ってるけどできてない', score: { saving: -1 } },
+      { text: '貯金ゼロです', score: { saving: -2 } }
+    ]
+  },
+  {
+    text: 'NISAって知ってる？使ってる？',
+    desc: '少額投資非課税制度のことです。2024年から新NISAがスタートしています。',
+    options: [
+      { text: 'もう使ってる', score: { investing: 3, knowledge: 2, action: 2 } },
+      { text: '知ってるけどまだやってない', score: { investing: 1, knowledge: 2 } },
+      { text: '名前は聞いたことある程度', score: { knowledge: 1 } },
+      { text: 'はじめて聞いた', score: { knowledge: -1 } }
+    ]
+  },
+  {
+    text: '衝動買いしてしまうことある？',
+    desc: 'SNSを見て欲しくなった、セールだからとりあえず買ったなど。',
+    options: [
+      { text: 'ほぼしない。買う前に必ず考える', score: { spending: 2 } },
+      { text: '月1〜2回はやってしまう', score: { spending: 0 } },
+      { text: '結構よくある', score: { spending: -1 } },
+      { text: '気づいたら爆買いしてた…', score: { spending: -3 } }
+    ]
+  },
+  {
+    text: '「複利」という言葉の意味、説明できる？',
+    desc: 'お金の増え方に関する基本的な概念です。',
+    options: [
+      { text: '他の人に説明できるくらい知ってる', score: { knowledge: 3 } },
+      { text: '意味はなんとなくわかる', score: { knowledge: 2 } },
+      { text: '聞いたことはあるけどうろ覚え', score: { knowledge: 1 } },
+      { text: 'はじめて聞いた', score: { knowledge: -1 } }
+    ]
+  },
+  {
+    text: '銀行口座はどこを使ってる？',
+    desc: 'ATM手数料・振込手数料などを意識したことがあれば教えてください。',
+    options: [
+      { text: 'ネット銀行で手数料ゼロにしてる', score: { knowledge: 2, action: 2, saving: 1 } },
+      { text: 'ゆうちょや地銀のまま使ってる', score: {} },
+      { text: '正直どこでもいいと思ってた', score: {} },
+      { text: '口座がよくわからない（親に任せてた）', score: { knowledge: -1 } }
+    ]
+  },
+  {
+    text: '将来のお金について考えたことある？',
+    desc: '老後・結婚・マイホームなど、5〜10年以上先のことです。',
+    options: [
+      { text: 'ちゃんと計画立ててる', score: { saving: 2, knowledge: 2, action: 1 } },
+      { text: 'なんとなく不安には思ってる', score: { saving: 1 } },
+      { text: 'まだ先のことは考えてない', score: {} },
+      { text: '考えたくもない', score: { saving: -1 } }
+    ]
+  },
+  {
+    text: 'お金の情報ってどこで仕入れてる？',
+    desc: 'YouTubeやX（旧Twitter）、本など、何かしら学んでいれば教えてください。',
+    options: [
+      { text: '本や専門サイトで体系的に学んでる', score: { knowledge: 3, action: 1 } },
+      { text: 'SNSや動画でたまに見てる', score: { knowledge: 1 } },
+      { text: '友達や家族の話を参考にしてる', score: {} },
+      { text: '特に何も見てない', score: { knowledge: -1 } }
+    ]
+  },
+  {
+    text: 'クレジットカードや後払いの使い方は？',
+    desc: 'ポイント目的・リボ払い・分割払いなどの使い方について。',
+    options: [
+      { text: '毎月全額一括払い＋ポイント活用', score: { spending: 2, knowledge: 2 } },
+      { text: '一括払いだけど特に意識してない', score: { spending: 1 } },
+      { text: '分割やリボをたまに使う', score: { spending: -1 } },
+      { text: 'カードや後払いは結構使いまくってる', score: { spending: -3 } }
+    ]
+  },
+  {
+    text: 'お金について「プロに相談したい」と思ったことある？',
+    desc: '保険・投資・ローン・資産形成などのFP相談のことです。',
+    options: [
+      { text: '相談したことがある', score: { action: 3, knowledge: 1 } },
+      { text: '気になってるけどまだ行ってない', score: { action: 1 } },
+      { text: '費用がかかりそうで躊躇してる', score: {} },
+      { text: 'そんな必要ないかなと思ってた', score: {} }
+    ]
+  }
+];
+
+const types = [
+  {
+    name: 'マネーマスター',
+    subtitle: '知識も行動も揃ってる優等生',
+    icon: '🏆',
+    rank: 5,
+    rankLabel: 'RANK S ／ 偏差値75+',
+    desc: '金融リテラシーが高く、貯蓄・投資・支出管理すべてにおいて優秀。このまま続ければ資産形成は着実に進みます。さらにFP相談でプロの視点を加えると◎。',
+    tags: ['節約上手', '投資意識高い', '計画的'],
+    score_weights: { saving: 3, investing: 3, spending: 2, knowledge: 3, action: 2 },
+    services: ['fp', 'nisa']
+  },
+  {
+    name: '投資志向タイプ',
+    subtitle: '増やすことに目覚めた成長株',
+    icon: '📈',
+    rank: 4,
+    rankLabel: 'RANK A ／ 偏差値65+',
+    desc: '投資や金融知識への関心が高く、NISAや資産運用に積極的。ただし家計管理が少し甘めな場合も。収支の把握とセットで伸ばすとさらに強くなれます。',
+    tags: ['投資好き', '成長意欲あり', '知識派'],
+    score_weights: { investing: 4, knowledge: 3, saving: 1, spending: 1, action: 2 },
+    services: ['fp', 'nisa', 'bank']
+  },
+  {
+    name: '堅実貯蓄タイプ',
+    subtitle: '着実に積み上げる守りの達人',
+    icon: '🐢',
+    rank: 4,
+    rankLabel: 'RANK A ／ 偏差値62+',
+    desc: '貯金習慣がしっかり身についていて支出も管理できている。ただし「増やす」への一歩がまだ。NISAを始めると同じ努力でお金がもっと働いてくれます。',
+    tags: ['貯金得意', '安定志向', '慎重派'],
+    score_weights: { saving: 4, spending: 3, knowledge: 1, investing: -1, action: 1 },
+    services: ['fp', 'nisa', 'app']
+  },
+  {
+    name: 'なんとなくタイプ',
+    subtitle: 'ぼんやり過ごしてきたお金初心者',
+    icon: '🌱',
+    rank: 2,
+    rankLabel: 'RANK C ／ 偏差値45',
+    desc: '貯金や投資に関心はあるけど、まだ何もできていない状態。でも大丈夫！正しい順番で1つずつ始めれば、同世代の中でぐんと差をつけられます。',
+    tags: ['伸びしろ大', 'やる気さえあれば', '入門期'],
+    score_weights: { saving: 1, knowledge: 1, spending: 1, investing: 1, action: 1 },
+    services: ['fp', 'bank', 'app']
+  },
+  {
+    name: '浪費リスクタイプ',
+    subtitle: '支出コントロールが最優先課題',
+    icon: '🔥',
+    rank: 1,
+    rankLabel: 'RANK D ／ 偏差値35',
+    desc: '衝動買いや後払い多用で支出が膨らみがち。まず「お金の流れを見える化」することが最初の一歩。家計簿アプリ1つで世界が変わるかもしれません。',
+    tags: ['衝動買い注意', '見える化が急務', '立て直し期'],
+    score_weights: { spending: -3, saving: -2, knowledge: -1, investing: 0, action: -1 },
+    services: ['fp', 'app', 'bank']
+  }
+];
+
+const services = {
+  fp: {
+    icon: '👔',
+    name: 'FP無料相談',
+    reason: 'お金の悩みをプロに相談。保険・投資・節税まで一括サポート。完全無料。',
+    cta: '無料で相談する →',
+    url: '#fp-affiliate',
+    cls: 'fp'
+  },
+  nisa: {
+    icon: '📊',
+    name: '証券口座（NISA）を開く',
+    reason: '非課税でコツコツ増やせる新NISA。今すぐ開設すれば時間を味方につけられる。',
+    cta: '口座開設（無料）→',
+    url: '#nisa-affiliate',
+    cls: 'nisa'
+  },
+  bank: {
+    icon: '🏦',
+    name: 'ネット銀行に乗り換え',
+    reason: 'ATM手数料・振込手数料が0円。同じお金を使っても差が出る。',
+    cta: '無料で口座開設 →',
+    url: '#bank-affiliate',
+    cls: 'bank'
+  },
+  app: {
+    icon: '📱',
+    name: '家計簿アプリを使う',
+    reason: '連携するだけで収支が自動で見える化。まずここから始めよう。',
+    cta: 'アプリを見る →',
+    url: '#app-affiliate',
+    cls: 'app'
+  }
+};
+
+const axisLabels = { saving: '貯蓄力', investing: '投資力', spending: '支出管理', knowledge: '知識力', action: '行動力' };
+const axisColors = { saving: '#4ECDC4', investing: '#7C3AED', spending: '#FF6B6B', knowledge: '#E6C800', action: '#4ECDC4' };
+
+let scores = { saving: 0, investing: 0, spending: 0, knowledge: 0, action: 0 };
+let currentQ = 0;
+let currentType = null;
+
+function startQuiz() {
+  document.getElementById('screen-intro').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  scores = { saving: 0, investing: 0, spending: 0, knowledge: 0, action: 0 };
+  currentQ = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[currentQ];
+  const total = questions.length;
+  const pct = Math.round((currentQ / total) * 100);
+  document.getElementById('q-counter').textContent = 'Q' + (currentQ + 1) + ' / ' + total;
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const wrap = document.getElementById('q-card-wrap');
+  wrap.innerHTML = '<div class="q-card"><div class="q-num">QUESTION ' + String(currentQ + 1).padStart(2, '0') + '</div><div class="q-text">' + q.text + '</div><div class="q-desc">' + q.desc + '</div><div class="options">' +
+    q.options.map(function(o, i) {
+      return '<button class="option-btn" onclick="selectOption(' + i + ')">' + o.text + '</button>';
+    }).join('') +
+    '</div></div>';
+}
+
+function selectOption(i) {
+  const q = questions[currentQ];
+  const s = q.options[i].score;
+  for (const k in s) {
+    scores[k] = (scores[k] || 0) + s[k];
+  }
+  document.querySelectorAll('.option-btn').forEach(function(b, j) {
+    if (j === i) b.classList.add('selected');
+    b.disabled = true;
+  });
+  setTimeout(function() {
+    currentQ++;
+    if (currentQ < questions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }, 350);
+}
+
+function calcType() {
+  let best = null, bestScore = -Infinity;
+  for (let ti = 0; ti < types.length; ti++) {
+    const t = types[ti];
+    let s = 0;
+    for (const k in t.score_weights) {
+      s += (scores[k] || 0) * t.score_weights[k];
+    }
+    if (s > bestScore) { bestScore = s; best = t; }
+  }
+  return best;
+}
+
+function showResult() {
+  document.getElementById('screen-quiz').classList.add('hidden');
+  const result = document.getElementById('screen-result');
+  result.classList.remove('hidden');
+
+  const t = calcType();
+  currentType = t;
+
+  document.getElementById('res-rank').textContent = t.rankLabel;
+  document.getElementById('res-icon').textContent = t.icon;
+  document.getElementById('res-type').textContent = t.name;
+  document.getElementById('res-subtitle').textContent = t.subtitle;
+  document.getElementById('res-desc').textContent = t.desc;
+
+  const tags = document.getElementById('res-tags');
+  tags.innerHTML = t.tags.map(function(g) { return '<span class="tag">' + g + '</span>'; }).join('');
+
+  const axes = ['saving', 'investing', 'spending', 'knowledge', 'action'];
+  const maxRaw = 9;
+  const normalized = {};
+  axes.forEach(function(a) {
+    normalized[a] = Math.max(1, Math.min(5, Math.round(((scores[a] + maxRaw) / (maxRaw * 2)) * 4 + 1)));
+  });
+
+  const bars = document.getElementById('score-bars');
+  bars.innerHTML = axes.map(function(a) {
+    return '<div class="score-row"><div class="score-label-row"><span class="score-label">' + axisLabels[a] + '</span><span class="score-val">' + normalized[a] + ' / 5</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:' + (normalized[a] * 20) + '%; background:' + axisColors[a] + '"></div></div></div>';
+  }).join('');
+
+  const serviceCards = document.getElementById('service-cards');
+  serviceCards.innerHTML = t.services.map(function(sk) {
+    const sv = services[sk];
+    return '<a href="' + sv.url + '" class="service-card ' + sv.cls + '" target="_blank" rel="noopener"><div class="service-icon">' + sv.icon + '</div><div class="service-body"><div class="service-name">' + sv.name + '</div><div class="service-reason">' + sv.reason + '</div></div><div class="service-cta">' + sv.cta + '</div></a>';
+  }).join('');
+
+  drawRadar(normalized);
+  result.scrollIntoView({ behavior: 'smooth' });
+}
+
+function drawRadar(params) {
+  const canvas = document.getElementById('radar');
+  const ctx = canvas.getContext('2d');
+  const cx = 130, cy = 110, r = 80;
+  const axes = ['saving', 'investing', 'spending', 'knowledge', 'action'];
+  const labels = ['貯蓄力', '投資力', '支出管理', '知識力', '行動力'];
+  const n = axes.length;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const angle = function(i) { return (Math.PI * 2 * i / n) - Math.PI / 2; };
+
+  for (let g = 1; g <= 5; g++) {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const rr = r * g / 5;
+      const x = cx + rr * Math.cos(angle(i));
+      const y = cy + rr * Math.sin(angle(i));
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < n; i++) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i)));
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  axes.forEach(function(a, i) {
+    const val = params[a] / 5;
+    const x = cx + r * val * Math.cos(angle(i));
+    const y = cy + r * val * Math.sin(angle(i));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(124, 58, 237, 0.2)';
+  ctx.fill();
+  ctx.strokeStyle = '#7C3AED';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  axes.forEach(function(a, i) {
+    const val = params[a] / 5;
+    const x = cx + r * val * Math.cos(angle(i));
+    const y = cy + r * val * Math.sin(angle(i));
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#7C3AED';
+    ctx.fill();
+  });
+
+  ctx.font = '11px "Noto Sans JP", sans-serif';
+  ctx.fillStyle = '#1A1A2E';
+  ctx.textAlign = 'center';
+  labels.forEach(function(l, i) {
+    const lx = cx + (r + 22) * Math.cos(angle(i));
+    const ly = cy + (r + 22) * Math.sin(angle(i));
+    ctx.fillText(l, lx, ly + 4);
+  });
+}
+
+function shareResult() {
+  if (!currentType) return;
+  const text = encodeURIComponent('私のマネーIQは「' + currentType.name + '」（' + currentType.rankLabel + '）でした！\nあなたも診断してみて👇 #マネーIQ診断');
+  const url = encodeURIComponent(location.href);
+  window.open('https://twitter.com/intent/tweet?text=' + text + '&url=' + url, '_blank');
+}
+
+function retry() {
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-intro').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
